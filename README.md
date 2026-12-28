@@ -4,74 +4,68 @@
 
 **A handful of barking drones gathers a scattered herd and drives it into a pen.**
 
-[![Language](https://img.shields.io/badge/Python-3-3776AB)](https://www.python.org/)
-[![Control](https://img.shields.io/badge/Control-sliding_mode-1F6FEB)](control/control_law.py)
-[![Learning](https://img.shields.io/badge/RL-PPO-8A63D2)](https://stable-baselines3.readthedocs.io/)
-[![Based on](https://img.shields.io/badge/Paper-Drones_2022,_6(2),_29-D9772B)](https://www.mdpi.com/2504-446X/6/2/29)
+[![Python 3](https://img.shields.io/badge/Python-3-705f29?style=flat-square&labelColor=1f2328)](https://www.python.org/)
+[![Control sliding mode](https://img.shields.io/badge/Control-sliding_mode-705f29?style=flat-square&labelColor=1f2328)](control/control_law.py)
+[![RL PPO](https://img.shields.io/badge/RL-PPO-705f29?style=flat-square&labelColor=1f2328)](https://stable-baselines3.readthedocs.io/)
+[![Paper Drones 2022](https://img.shields.io/badge/Paper-Drones_2022-705f29?style=flat-square&labelColor=1f2328)](https://www.mdpi.com/2504-446X/6/2/29)
+
+[How it works](#how-it-works) · [Results](#results) · [Limits](#limits) · [Quick start](#quick-start)
+
+</div>
 
 <img src="docs/media/hero.webp" width="100%" alt="Four drones circle a spread-out flock of sheep on a meadow, press it into a tight group and push it into a fenced pen">
+
+<div align="center">
 
 *100 sheep, 4 drones. A real run of the simulator, rendered in Blender, about 12× speed.*
 
 </div>
 
-Nobody tells the animals where to go. The drones only know **where the outline of the herd is**, and each animal
-only knows that something loud is close. Everything else follows from that.
-
-<img src="docs/media/numbers.svg" width="100%" alt="17 of 20 herds of 100 sheep penned by 4 drones, within 400 s; 112 s median time until every last sheep is in the pen; 20 of 20 with one more rule: gather again when the herd splits; 100 → 4 animals to drones, one outline to follow">
-
-<div align="center">
-
-[What it does](#what-it-does) · [How it works](#how-it-works) · [Does it work?](#does-it-work) · [Limits](#limits) · [Quick start](#quick-start)
-
-</div>
-
----
-
-## What it does
-
-<img src="docs/media/phases.webp" width="100%" alt="Seen from above: first the drones surround the herd and shrink its outline, then they sweep along an arc behind it and push it to the pen">
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>1. Gather</b><br>The drones spread out around the herd, 3 m outside its outline, and press it together until every animal is within 7 m of the centre.</td>
-<td width="50%" valign="top"><b>2. Drive</b><br>They line up behind the herd and sweep back and forth on an arc. The only quiet direction left is the one to the pen.</td>
-</tr>
-</table>
+Nobody tells the animals where to go. The drones only follow **the outline of the herd**, and each animal only knows that something loud is close.
+Everything else follows from that.
 
 ---
 
 ## How it works
 
-<img src="docs/media/how-it-works.svg" width="100%" alt="The herd outline is turned into a flight path 3 metres outside it. While the herd is spread out the drones gather it from all sides; once it is compact they sweep behind it and drive it. Each drone gets a post, a sliding mode controller keeps it on the path, and the animals react.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/system-dark.svg">
+  <img src="docs/media/system-light.svg" width="100%" alt="Block diagram of the controller. The outline of the herd, plus 3 metres, is checked: if every animal is within 7 metres of the centre the drones drive from an arc behind the herd, otherwise they gather from all sides. Posts are assigned to drones, a sliding mode controller keeps each drone on its path, and the animals react to the barking. Their positions close the loop. An optional PPO policy sets one gain.">
+</picture>
 
-### Who decides what
+- **Posts.** Every possible assignment of drones to posts is compared. The longest flight should be as short as possible.
+- **Paths.** Sliding mode control pulls a drone back to its path, whatever pushed it off. PPO can set the gain of that pull.
+- **Animals.** A flocking model with cohesion, alignment, separation, and panic near a bark. There are `sheep`, `goats` and `cows`.
 
-| Question | Answered by | Because |
-|---|---|---|
-| Where is the herd? | convex hull of the animals | one outline is enough, no need to track individuals |
-| Which drone flies to which post? | every possible assignment is compared | the longest flight should be as short as possible, without crossings |
-| How does a drone stay on its path? | sliding mode control | it reacts to being off the path, whatever pushed it off |
-| Gather or drive? | radius of the herd, 7 m | a loose herd falls apart when it is pushed |
-| How hard to pull back to the path? | a fixed gain, or a PPO policy | the one number that is learned |
+### Gather, then drive
 
-The animals follow a flocking model: cohesion, alignment and separation, plus panic when a drone barks nearby.
-There are three profiles: `sheep`, `goats` and `cows`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/phases-dark.webp">
+  <img src="docs/media/phases-light.webp" width="100%" alt="Seen from above: first the drones surround the herd and shrink its outline until every animal is within 7 metres of the centre, then they sweep along an arc behind it and push it to the pen">
+</picture>
+
+A loose herd falls apart when it is pushed, so it is pressed together first. Then the drones sweep behind it, and the only quiet direction left is the one to the pen.
 
 ---
 
-## Does it work?
+## Results
 
 Every bar is 20 random herds. A run counts only if **every** animal is in the pen within 400 simulated seconds.
 
-<img src="docs/media/results.svg" width="100%" alt="Success rate by drone count: 2 drones 1 of 20, 3 drones 13, 4 drones 17, 5 drones 18. By species with 4 drones: sheep 17, goats 14, cows 19. By herd size: 25 sheep 14, 50 sheep 19, 100 sheep 17, 200 sheep 0.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/results-dark.svg">
+  <img src="docs/media/results-light.svg" width="100%" alt="Herds penned out of 20 with the median time. Drones: 2 pen 1, 3 pen 13, 4 pen 17, 5 pen 18. Species: sheep 17, goats 14, cows 19. Herd size: 25 sheep 14, 50 sheep 19, 100 sheep 17, 200 sheep none.">
+</picture>
 
 ### What goes wrong, and what fixes it
 
 In the failed runs, a few animals split off while the herd is being driven, and nobody goes back for them.
 One more rule helps: **if the herd spreads out again, go back to gathering.**
 
-<img src="docs/media/regroup.svg" width="100%" alt="Going back to gathering when the herd falls apart, herds penned out of 20: 100 sheep 17 to 20, 100 goats 14 to 19, 100 cows 19 to 20, 25 sheep 14 to 20">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/regroup-dark.svg">
+  <img src="docs/media/regroup-light.svg" width="100%" alt="Herds penned out of 20 when the drones go back to gathering after a split: 100 sheep from 17 to 20, 100 goats from 14 to 19, 100 cows from 19 to 20, 25 sheep from 14 to 20.">
+</picture>
 
 The rule is an option of the benchmark (`--regroup 1.5`) and is not yet part of the simulator.
 
@@ -162,6 +156,6 @@ The animal and observation model is by [Mikens44](https://github.com/Mikens44).
 <div align="center">
 
 **More of my work**<br>
-[drone-control](https://github.com/taliyuh/drone-control) · [semantic-grasp-sort](https://github.com/taliyuh/semantic-grasp-sort) · [moveit-servo-pose-tracking](https://github.com/taliyuh/moveit-servo-pose-tracking) · [tiago-collision-prediction](https://github.com/taliyuh/tiago-collision-prediction) · [lol-match-predictor](https://github.com/taliyuh/lol-match-predictor) · [ecg-signal-analyser](https://github.com/taliyuh/ecg-signal-analyser)
+[drone-control](https://github.com/taliyuh/drone-control) · [precise-manipulation](https://github.com/taliyuh/precise-manipulation) · [semantic-grasp-sort](https://github.com/taliyuh/semantic-grasp-sort) · [moveit-servo-pose-tracking](https://github.com/taliyuh/moveit-servo-pose-tracking) · [tiago-collision-prediction](https://github.com/taliyuh/tiago-collision-prediction) · [lol-match-predictor](https://github.com/taliyuh/lol-match-predictor) · [ecg-signal-analyser](https://github.com/taliyuh/ecg-signal-analyser)
 
 </div>
