@@ -1,1 +1,1 @@
-"""herding_rl package initializer."""
+"""herding_rl package initialiser."""

@@ -1,5 +1,5 @@
 import numpy as np
-# math helper functions
+# maths helper functions
 # contents:
 # cloesest_point_vector - fnds the shortes vector from the drone to a given edge
 # fly_to_edge - simple controller that steers the drone towards the edge
@@ -14,7 +14,7 @@ def ortho(v1, v2):
     :return: orthogonalised vector
 
     this function orthogonalises v2 with respect to v1 and returns the result
-    math:
+    maths:
     f(v1, v2) = v2 - (v1 . v2) * v1
     """
 
@@ -31,7 +31,7 @@ def normalise_ortho(v1, v2):
     :return: normalised orthogonalised vector
 
     this function orthogonalises v2 with respect to v1 and normalises the result
-    math:
+    maths:
     f(v1, v2) = (v2 - (v1 . v2) * v1) / ||v2 - (v1 . v2) * v1||
     """
 
@@ -47,7 +47,7 @@ def check_direction(v1, v2):
 
     :return: 1 if v1 and v2 point in the same direction, -1 otherwise
 
-    math:
+    maths:
     return 1 if (v1 . v2) > 0 and -1 if (v1 . v2) <= 0
     """
 

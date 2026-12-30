@@ -258,7 +258,7 @@ def compute_observations(state: HerdState, swarm_drones: list, cfg: SimConfig, p
             else:
                 v_est = cfg.velocity_damping * observed_velocities[i]
 
-            # Use vectorized limit_speed for a single vector
+            # Use vectorised limit_speed for a single vector
             v_norm = np.linalg.norm(v_est)
             if v_norm > profile.max_speed:
                 v_est = (v_est / v_norm) * profile.max_speed
@@ -449,7 +449,7 @@ class Simulation:
         self.observed_velocities = velocities
         self.visible_mask = np.zeros(len(positions), dtype=bool)
 
-        # Initialize Swarm Manager
+        # Initialise Swarm Manager
         initial_positions = []
         for i in range(cfg.n_drones):
             angle = i * (2 * np.pi / cfg.n_drones)
@@ -519,7 +519,7 @@ class Simulation:
             positions, centroid
         )
         
-        # Calculate driving arc for visualization if in driving phase
+        # Calculate driving arc for visualisation if in driving phase
         driving_arc = []
         if self.is_driving:
             patrol_radius = radius + self.cfg.extended_hull_margin
@@ -538,7 +538,7 @@ class Simulation:
 
 
 # =========================
-# VISUALIZATION
+# VISUALISATION
 # =========================
 
 def draw_simulation(ax, sim: Simulation):

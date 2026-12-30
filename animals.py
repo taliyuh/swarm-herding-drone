@@ -364,7 +364,7 @@ class Simulation:
 
 
 # =========================
-# VISUALIZATION
+# VISUALISATION
 # =========================
 
 def draw_simulation(ax, sim: Simulation):

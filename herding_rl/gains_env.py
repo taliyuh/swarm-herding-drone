@@ -21,7 +21,7 @@ class HerdingGainTunerEnv(gym.Env):
 
     Learns a SINGLE parameter: k_edge (edge-following vs target-seeking bias).
     The control-law master vector b* = k_edge*b + k_target*o* is immediately
-    normalized, so only the RATIO k_edge/k_target matters — we fix k_target=1.0
+    normalised, so only the RATIO k_edge/k_target matters — we fix k_target=1.0
     and learn k_edge
     """
     metadata = {"render_modes": ["human"]}
@@ -75,7 +75,7 @@ class HerdingGainTunerEnv(gym.Env):
         self._sim_cfg_for_herd = self._build_sim_config()
 
     def _get_obs(self):
-        """Build normalized observation vector (21 features)."""
+        """Build normalised observation vector (21 features)."""
         positions = self.herd.positions
         centroid = compute_centroid(positions)
         radius = herd_radius(positions, centroid)
@@ -109,7 +109,7 @@ class HerdingGainTunerEnv(gym.Env):
             in_rc,
             1.0 if self.gathering_phase else -1.0,
             1.0 - (self.steps_count / self.env_cfg.max_decisions),
-            self.current_gains[0] / 5.0,  # normalized k_edge (only gain)
+            self.current_gains[0] / 5.0,  # normalised k_edge (only gain)
         ], dtype=np.float32)
 
         return obs
@@ -138,7 +138,7 @@ class HerdingGainTunerEnv(gym.Env):
             panic_directions=panic_directions,
         )
 
-        # initialize drones in a circle around the herd
+        # initialise drones in a circle around the herd
         initial_positions = []
         for i in range(self.env_cfg.n_drones):
             angle = i * (2 * np.pi / self.env_cfg.n_drones)
@@ -219,7 +219,7 @@ class HerdingGainTunerEnv(gym.Env):
         goal = np.array(self.sim_cfg.goal_position)
         curr_dist_to_goal = float(np.linalg.norm(centroid - goal))
 
-        # Dense: progress toward goal
+        # Dense: progress towards goal
         r_progress = self.reward_cfg.w_progress * (self.prev_dist_to_goal - curr_dist_to_goal)
 
         # Dense: herd compaction

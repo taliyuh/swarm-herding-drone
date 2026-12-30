@@ -27,7 +27,7 @@ class EnvConfig:
     dt: float = 0.2                  # coarser physics for RL speed (~4x faster)
     decision_interval: int = 5       # 1 RL step = 5 sim steps (1 second)
     max_decisions: int = 150         # episode ends after 150 decisions (150s sim time)
-    world_size: float = 25.0         # scaling for normalization
+    world_size: float = 25.0         # scaling for normalisation
     
 @dataclass
 class RewardConfig:
@@ -35,7 +35,7 @@ class RewardConfig:
     w_compactness: float = 5.0       # reward for reducing herd radius
     w_success: float = 500.0         # terminal bonus
     w_time: float = -0.5             # per-step penalty to encourage speed
-    w_collision: float = -2.0        # penalize drone-drone proximity
+    w_collision: float = -2.0        # penalise drone-drone proximity
 
 @dataclass
 class TrainConfig:

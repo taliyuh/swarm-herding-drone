@@ -22,7 +22,7 @@ def evaluate(model_path, stats_path=None, n_episodes=3, render=True, save_video=
     env = DummyVecEnv([lambda: HerdingGainTunerEnv()])
 
     if stats_path and os.path.exists(stats_path):
-        print(f"Loading normalization stats from {stats_path}")
+        print(f"Loading normalisation stats from {stats_path}")
         env = VecNormalize.load(stats_path, env)
         env.training = False
         env.norm_reward = False
